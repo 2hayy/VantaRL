@@ -209,10 +209,37 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("NEW LOADOUT").font(.system(size: 10, weight: .bold)).tracking(1.2).foregroundStyle(.secondary)
                 TextField("Name this loadout", text: $presetName).textFieldStyle(.roundedBorder)
-                Picker("Car body", selection: $car) {
-                    ForEach(["Octane", "Fennec", "Dominus", "Breakout", "Other"], id: \.self) { Text($0) }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("CHOOSE A CAR").font(.system(size: 10, weight: .bold)).tracking(1.1).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        CarBodyPreview(name: car)
+                            .frame(width: 190, height: 112)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(car).font(.system(size: 20, weight: .bold))
+                            Text("Visual preview").font(.system(size: 11)).foregroundStyle(.secondary)
+                            Picker("Car body", selection: $car) {
+                                ForEach(["Octane", "Fennec", "Dominus", "Breakout", "Merc", "Batmobile", "Other"], id: \.self) { Text($0) }
+                            }.pickerStyle(.menu)
+                        }
+                        Spacer()
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(["Octane", "Fennec", "Dominus", "Breakout", "Merc", "Batmobile"], id: \.self) { body in
+                                Button { car = body } label: {
+                                    VStack(spacing: 5) {
+                                        CarBodyPreview(name: body).frame(width: 92, height: 54)
+                                        Text(body).font(.system(size: 10, weight: .medium))
+                                    }
+                                    .padding(8)
+                                    .background(car == body ? accent.opacity(0.18) : Color.black.opacity(0.18))
+                                    .clipShape(RoundedRectangle(cornerRadius: 9))
+                                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(car == body ? accent : .clear, lineWidth: 1))
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }
                 }
-                .pickerStyle(.menu)
                 HStack {
                     TextField("Decal / finish", text: $decal)
                     TextField("Wheels", text: $wheels)
@@ -304,5 +331,52 @@ struct DashboardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16).background(panel).clipShape(RoundedRectangle(cornerRadius: 13))
+    }
+}
+
+
+struct CarBodyPreview: View {
+    let name: String
+    private var bodyColor: Color {
+        switch name {
+        case "Fennec": Color(red: 0.35, green: 0.75, blue: 0.95)
+        case "Dominus": Color(red: 0.95, green: 0.55, blue: 0.25)
+        case "Breakout": Color(red: 0.55, green: 0.85, blue: 0.45)
+        case "Merc": Color(red: 0.75, green: 0.65, blue: 0.95)
+        case "Batmobile": Color(white: 0.55)
+        default: Color(red: 0.95, green: 0.75, blue: 0.25)
+        }
+    }
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.22))
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                ZStack {
+                    Capsule().fill(.black.opacity(0.8)).frame(width: w * 0.23, height: h * 0.22).offset(x: -w * 0.28, y: h * 0.25)
+                    Capsule().fill(.black.opacity(0.8)).frame(width: w * 0.23, height: h * 0.22).offset(x: w * 0.28, y: h * 0.25)
+                    Path { p in
+                        p.move(to: CGPoint(x: w * 0.08, y: h * 0.68))
+                        p.addLine(to: CGPoint(x: w * 0.18, y: h * 0.48))
+                        p.addLine(to: CGPoint(x: w * 0.37, y: h * 0.42))
+                        p.addLine(to: CGPoint(x: w * 0.48, y: h * 0.22))
+                        p.addLine(to: CGPoint(x: w * 0.69, y: h * 0.25))
+                        p.addLine(to: CGPoint(x: w * 0.83, y: h * 0.51))
+                        p.addLine(to: CGPoint(x: w * 0.94, y: h * 0.58))
+                        p.addLine(to: CGPoint(x: w * 0.92, y: h * 0.72))
+                        p.closeSubpath()
+                    }.fill(bodyColor)
+                    Path { p in
+                        p.move(to: CGPoint(x: w * 0.42, y: h * 0.42))
+                        p.addLine(to: CGPoint(x: w * 0.5, y: h * 0.28))
+                        p.addLine(to: CGPoint(x: w * 0.66, y: h * 0.3))
+                        p.addLine(to: CGPoint(x: w * 0.75, y: h * 0.49))
+                        p.closeSubpath()
+                    }.fill(Color(red: 0.12, green: 0.2, blue: 0.29))
+                    Capsule().fill(.white.opacity(0.8)).frame(width: w * 0.12, height: h * 0.05).offset(x: w * 0.37, y: h * 0.02)
+                }
+            }.padding(8)
+        }
     }
 }
