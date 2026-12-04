@@ -17,7 +17,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>VantaRL</string>
-  <key>CFBundleIdentifier</key><string>com.vanta.vantarL</string>
+  <key>CFBundleIdentifier</key><string>com.vanta.VantaRL</string>
   <key>CFBundleName</key><string>VantaRL</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
@@ -25,6 +25,10 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+
+# Ad-hoc sign the bundle so macOS can validate its executable structure.
+/usr/bin/codesign --force --deep --sign - "$APP"
+/usr/bin/codesign --verify --deep --strict "$APP"
 
 # Include both a ZIP and a drag-to-Applications disk image.
 ditto -c -k --sequesterRsrc --keepParent "$APP" build/VantaRL-macOS.zip
