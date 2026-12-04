@@ -6,10 +6,11 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Build macOS app
+      - name: Build and package macOS app
         script: |
           set -e
-          mkdir -p build
-          swiftc -parse-as-library -o build/VantaRL VantaRLApp.swift
+          chmod +x build_app.sh
+          ./build_app.sh
     artifacts:
-      - build/VantaRL
+      - build/VantaRL.app
+      - build/VantaRL-macOS.zip
