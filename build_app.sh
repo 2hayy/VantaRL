@@ -3,10 +3,12 @@ set -euo pipefail
 
 APP="build/VantaRL.app"
 BIN=".build/release/VantaRL"
+DMG="build/VantaRL-macOS.dmg"
+STAGE="build/dmg-staging"
 
 swift build -c release
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+rm -rf "$APP" "$STAGE" "$DMG"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$STAGE"
 cp "$BIN" "$APP/Contents/MacOS/VantaRL"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
@@ -24,4 +26,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Include both a ZIP and a drag-to-Applications disk image.
 ditto -c -k --sequesterRsrc --keepParent "$APP" build/VantaRL-macOS.zip
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -volname "VantaRL" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
