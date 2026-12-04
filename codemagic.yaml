@@ -1,0 +1,15 @@
+workflows:
+  vantarL-macos:
+    name: VantaRL macOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build macOS app
+        script: |
+          set -e
+          mkdir -p build
+          swiftc -parse-as-library -o build/VantaRL VantaRLApp.swift
+    artifacts:
+      - build/VantaRL
