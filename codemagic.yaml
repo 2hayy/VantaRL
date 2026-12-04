@@ -14,3 +14,4 @@ workflows:
     artifacts:
       - build/VantaRL.app
       - build/VantaRL-macOS.zip
+      - build/VantaRL-macOS.dmg
