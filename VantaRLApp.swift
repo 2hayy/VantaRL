@@ -36,7 +36,7 @@ struct DashboardView: View {
     @State private var boost = ""
     @State private var playerTitle = ""
 
-    private let tabs = ["Home", "Garage", "Camera", "Training", "Settings"]
+    private let tabs = ["Home", "Garage", "Cosmetics", "Camera", "Training", "Settings"]
     private var loadouts: [Loadout] {
         (try? JSONDecoder().decode([Loadout].self, from: Data(loadoutData.utf8))) ?? []
     }
@@ -85,6 +85,7 @@ struct DashboardView: View {
                         switch tab {
                         case "Home": home
                         case "Garage": garage
+                        case "Cosmetics": cosmetics
                         case "Camera": camera
                         case "Training": training
                         default: settings
@@ -105,6 +106,7 @@ struct DashboardView: View {
         switch tab {
         case "Home": "Your Rocket League companion workspace"
         case "Garage": "Build and save your favourite loadouts"
+        case "Cosmetics": "Browse cosmetic ideas and build a visual reference"
         case "Camera": "Keep your preferred camera values handy"
         case "Training": "Plan sessions and keep practice notes"
         default: "App preferences and compatibility"
@@ -158,6 +160,7 @@ struct DashboardView: View {
         switch item {
         case "Home": "square.grid.2x2"
         case "Garage": "car.side"
+        case "Cosmetics": "sparkles"
         case "Camera": "camera"
         case "Training": "target"
         default: "gearshape"
@@ -277,6 +280,8 @@ struct DashboardView: View {
         }
     }
 
+    private var cosmetics: some View { CosmeticsCatalogView(accent: accent, panel: panel) }
+
     private var camera: some View {
         VStack(alignment: .leading, spacing: 16) {
             infoCard(title: "Camera reference", text: "Adjust these saved values to plan your setup. VantaRL cannot apply them to Rocket League through GeForce NOW.")
@@ -379,4 +384,46 @@ struct CarBodyPreview: View {
             }.padding(8)
         }
     }
+}
+
+
+struct CosmeticsCatalogView: View {
+ let accent: Color
+ let panel: Color
+ @State private var category = "Decals"
+ @State private var search = ""
+ @State private var selected = ""
+ private let catalog: [String:[String]] = [
+ "Cars":["Octane","Fennec","Dominus","Breakout","Merc","Batmobile","Dingo","Komodo"],
+ "Decals":["Dune Racer","Interstellar","Mainframe","Heatwave","Dissolver","20XX","Octane: RLCS","Fennec: Ombre"],
+ "Wheels":["Alpha Wheels","Cristiano","Black Dieci","Draco","Zomba","Apex","Tunica","OEM"],
+ "Boosts":["Alpha Boost","Standard","Sparkles","Flamethrower","Hot Rod"],
+ "Trails":["Lightspeed","Laser Wave III","Classic","Tachyon III"],
+ "Goal Explosions":["Dueling Dragons","Hellfire","Reaper","Sub-Zero","Phoenix Cannon","Electroshock"],
+ "Antennas":["Mage Glass III","Cuckoo Clock","Hula Girl"],
+ "Player Titles":["RLCS Title","Legendary","Supersonic Legend","Season Reward"]]
+ private var items:[String] { (catalog[category] ?? []).filter{$0.localizedCaseInsensitiveContains(search)} }
+ var body: some View {
+  VStack(alignment:.leading,spacing:16) {
+   Text("Cosmetics catalogue").font(.system(size:18,weight:.bold))
+   Text("Browse and save ideas. This is a visual reference only; it cannot unlock items or apply them to a GFN match.").font(.system(size:11)).foregroundStyle(.secondary)
+   HStack {
+    Picker("Category",selection:$category){ForEach(Array(catalog.keys).sorted(),id:\.self){Text($0).tag($0)}}
+    TextField("Search cosmetics",text:$search).textFieldStyle(.roundedBorder)
+   }.padding(14).background(panel).clipShape(RoundedRectangle(cornerRadius:12))
+   HStack(alignment:.top,spacing:16) {
+    VStack(alignment:.leading,spacing:6) {
+     ForEach(items,id:\.self){item in
+      Button{selected=item}{HStack{Text(item);Spacer();if selected==item{Image(systemName:"checkmark").foregroundStyle(accent)}}.padding(9).background(selected==item ? accent.opacity(0.14):Color.clear).clipShape(RoundedRectangle(cornerRadius:8))}.buttonStyle(.plain)
+     }
+    }.frame(maxWidth:.infinity,alignment:.leading)
+    VStack(spacing:12){
+     ZStack{RoundedRectangle(cornerRadius:14).fill(Color.black.opacity(0.22));Image(systemName:category=="Cars" ? "car.side.fill":category=="Goal Explosions" ? "sparkles":category=="Wheels" ? "circle.hexagongrid.fill":"paintpalette.fill").font(.system(size:52)).foregroundStyle(accent)}.frame(height:170)
+     Text(selected.isEmpty ? "Select an item":selected).font(.system(size:16,weight:.bold))
+     Text("Icon preview").font(.system(size:11)).foregroundStyle(.secondary)
+     Button("Copy item name"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(selected,forType:.string)}.buttonStyle(.plain).foregroundStyle(accent).disabled(selected.isEmpty)
+    }.frame(maxWidth:.infinity).padding(16).background(panel).clipShape(RoundedRectangle(cornerRadius:14))
+   }
+  }
+ }
 }
